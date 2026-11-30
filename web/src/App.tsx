@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { AuthDialog } from './AuthDialog';
 
 type ApiState = 'loading' | 'online' | 'error';
 type Category = { code: string; title: string; detail: string; note: string };
@@ -15,6 +16,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const authDialogRef = useRef<HTMLDialogElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   async function checkApi() {
@@ -38,7 +40,7 @@ function App() {
   function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    // The current API only exposes health/status. Keep this clearly labeled demo local.
+    // Application submission remains a local demo until the manager queue is implemented.
     window.setTimeout(() => { setBusy(false); setSubmitted(true); }, 450);
   }
 
@@ -49,7 +51,7 @@ function App() {
         <span>автостарт<span className="brand-light">.про</span></span>
       </a>
       <nav id="primary-nav" className={`desktop-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Основная навигация">
-        <a href="#categories" onClick={() => setMobileMenuOpen(false)}>Категории</a><a href="#path" onClick={() => setMobileMenuOpen(false)}>Как поступить</a><a href="#school" onClick={() => setMobileMenuOpen(false)}>О школе</a><a className="mobile-only-link" href="#student-demo" onClick={() => setMobileMenuOpen(false)}>Кабинет</a>
+        <a href="#categories" onClick={() => setMobileMenuOpen(false)}>Категории</a><a href="#path" onClick={() => setMobileMenuOpen(false)}>Как поступить</a><a href="#school" onClick={() => setMobileMenuOpen(false)}>О школе</a><button type="button" className="mobile-only-link menu-toggle" onClick={() => { authDialogRef.current?.showModal(); setMobileMenuOpen(false); }}>Кабинет</button>
       </nav>
       <button className="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? 'Закрыть' : 'Разделы'} <span aria-hidden="true">{mobileMenuOpen ? '×' : '＋'}</span></button>
       <div className="header-actions">
@@ -57,7 +59,7 @@ function App() {
           <span className="api-dot" /><span>{api === 'loading' ? 'Связь с API…' : api === 'online' ? 'Система онлайн' : 'API недоступен'}</span>
           {api === 'error' && <button className="api-retry" type="button" onClick={() => void checkApi()} aria-label="Повторить проверку API">Повторить</button>}
         </div>
-        <button className="button button-dark header-login" onClick={() => document.getElementById('student-demo')?.scrollIntoView({ behavior: 'smooth' })}>Кабинет</button>
+        <button className="button button-dark header-login" onClick={() => authDialogRef.current?.showModal()}>Кабинет</button>
       </div>
     </header>
 
@@ -103,9 +105,10 @@ function App() {
 
     <footer id="school" className="site-footer section-wrap"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><span /></span><span>автостарт<span className="brand-light">.про</span></span></a><span>Уверенность приходит с практикой.</span><span>© 2026 АвтоСтарт Про</span></footer>
 
+    <AuthDialog dialogRef={authDialogRef} />
     <dialog ref={dialogRef} className="application-dialog" aria-labelledby="dialog-title" onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}>
       <button className="dialog-close" type="button" aria-label="Закрыть" onClick={() => dialogRef.current?.close()}>×</button>
-      {submitted ? <div className="success-state"><span className="success-mark">✓</span><p className="eyebrow">ЗАЯВКА ПОДГОТОВЛЕНА</p><h2 id="dialog-title">Отличное начало.</h2><p>Это демонстрация: заявка не отправлена в систему. Сейчас API поддерживает только проверку состояния.</p><button className="button button-primary" onClick={() => dialogRef.current?.close()}>Понятно</button></div> : <>
+      {submitted ? <div className="success-state"><span className="success-mark">✓</span><p className="eyebrow">ЗАЯВКА ПОДГОТОВЛЕНА</p><h2 id="dialog-title">Отличное начало.</h2><p>Это демонстрация: заявка не отправлена в систему. Отправка заявок появится после подключения очереди менеджера.</p><button className="button button-primary" onClick={() => dialogRef.current?.close()}>Понятно</button></div> : <>
         <p className="eyebrow">ЗАПИСЬ НА ОБУЧЕНИЕ · ДЕМО</p><h2 id="dialog-title">Начнём с простого.</h2><p className="dialog-copy">Оставь контакты — покажем, как выглядит заявка. Данные останутся только в этой демонстрации.</p>
         <form className="application-form" onSubmit={submitApplication}>
           <label>Категория<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="A">A · Мотоцикл</option><option value="B">B · Легковой</option><option value="C">C · Грузовой</option></select></label>

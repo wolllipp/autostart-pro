@@ -14,3 +14,27 @@ export async function fetchApiStatus(): Promise<boolean> {
     clearTimeout(timeout);
   }
 }
+
+export type Profile = {
+  displayName: string;
+  email: string;
+  role: 'STUDENT' | 'MANAGER' | 'ADMIN';
+};
+
+export async function authRequest(path: string, method: 'GET' | 'POST', body?: object, token?: string) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    return await fetch(`${apiBaseUrl}/api/v1/auth/${path}`, {
+      method,
+      signal: controller.signal,
+      body: body && JSON.stringify(body),
+      headers: {
+        ...(body && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: 'Bearer ' + token }),
+      },
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
