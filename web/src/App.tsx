@@ -1,3 +1,4 @@
+import { CarStage } from './CarStage';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AuthDialog } from './AuthDialog';
 
@@ -71,13 +72,7 @@ function App() {
             <a className="text-link" href="#path">Как поступить</a>
           </div>
         </div>
-        <div className="hero-stage">
-          <figure className="stage-photo">
-            <img src="/training-car.webp" srcSet="/training-car-small.webp 640w, /training-car.webp 1600w"
-              sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1080px) 90vw, 1040px"
-              width={1600} height={1067} fetchPriority="high" alt="Автомобиль на учебной дороге" />
-          </figure>
-        </div>
+        <div className="hero-stage"><CarStage /></div>
       </section>
 
       <section id="categories" className="categories section-band" aria-labelledby="categories-title">

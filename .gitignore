@@ -10,3 +10,5 @@ dist/
 graphify-out/
 
 *.tsbuildinfo
+
+/web/public/local-car/
