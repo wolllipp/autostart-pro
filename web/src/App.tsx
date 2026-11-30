@@ -66,27 +66,23 @@ function App() {
     <main id="top">
       <section className="hero section-wrap">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-line" />АВТОШКОЛА · МИНСК</p>
-          <h1>Уверенно<br />за <span>рулём.</span></h1>
+          <p className="eyebrow intro-label">Автошкола в Минске</p>
+          <h1 className="intro-title">Уверенно за <span>рулём.</span></h1>
           <p className="hero-intro">Спокойно учимся, много практикуемся и готовимся к дороге вместе с инструктором.</p>
           <div className="hero-actions"><button className="button button-primary" onClick={() => openApplication('B')}>Выбрать категорию <span aria-hidden="true">↗</span></button><a className="text-link" href="#categories">Узнать условия <span aria-hidden="true">↓</span></a></div>
-          <div className="hero-meta"><span className="avatars" aria-hidden="true"><i>А</i><i>М</i><i>И</i></span><span>Инструктор рядом<br /><strong>на каждом этапе</strong></span></div>
         </div>
         <div className="hero-art" aria-label="Иллюстрация автомобиля на дороге" role="img">
-          <div className="art-sun" /><div className="art-label">ТВОЙ МАРШРУТ<br /><strong>НАЧИНАЕТСЯ ЗДЕСЬ</strong></div>
+          <div className="art-sun" />
           <div className="road-lines"><span /><span /><span /></div>
           <div className="car"><div className="car-window" /><div className="car-light" /><i className="wheel wheel-front" /><i className="wheel wheel-back" /></div>
-          <div className="art-number">01 <span>— 03</span></div>
-          <div className="art-stamp"><span>А</span><small>ПЕРВЫЙ<br />ШАГ</small></div>
         </div>
-        <div className="hero-foot"><span>01 / 03</span><span>ОБУЧЕНИЕ · ПРАКТИКА · УВЕРЕННОСТЬ</span><span>↓ ЛИСТАЙТЕ</span></div>
       </section>
 
       <section id="categories" className="categories section-wrap">
-        <div className="section-heading"><div><p className="eyebrow">НАЧНИ СВОЙ ПУТЬ</p><h2>Выбери категорию</h2></div><p>Подберём программу, которая подходит<br className="desktop-only" /> твоим планам и ритму.</p></div>
+        <div className="section-heading"><div><h2>Выбери категорию</h2></div><p>Подберём программу, которая подходит<br className="desktop-only" /> твоим планам и ритму.</p></div>
         <div className="category-grid">
-          {categories.map((item, index) => <article className={`category-card ${item.code === 'B' ? 'category-featured' : ''}`} key={item.code}>
-            <div className="category-top"><span className="category-code">{item.code}</span><span className="category-index">0{index + 1} / 03</span></div>
+          {categories.map((item) => <article className={`category-card ${item.code === 'B' ? 'category-featured' : ''}`} key={item.code}>
+            <div className="category-top"><span className="category-code">{item.code}</span></div>
             <div><h3>{item.title}</h3><p className="category-detail">{item.detail}</p></div>
             <p className="category-note">{item.note}</p>
             <button className="category-action" onClick={() => openApplication(item.code)} aria-label={`Условия обучения: категория ${item.code}, ${item.title}`}>Условия <span aria-hidden="true">↗</span></button>
@@ -95,7 +91,7 @@ function App() {
       </section>
 
       <section id="path" className="path-section">
-        <div className="section-wrap path-inner"><div><p className="eyebrow">ПОНЯТНО С ПЕРВОГО ДНЯ</p><h2>Три шага.<br /><span>И ты в пути.</span></h2></div>
+        <div className="section-wrap path-inner"><div><h2>Как поступить</h2></div>
           <div className="steps"><article><span>01</span><div><h3>Оставь заявку</h3><p>Расскажем про программу и поможем с документами.</p></div></article><article><span>02</span><div><h3>Учись в своём темпе</h3><p>Теория и занятия с инструктором по удобному расписанию.</p></div></article><article><span>03</span><div><h3>Забирай права</h3><p>Подготовим к экзамену и первым самостоятельным поездкам.</p></div></article></div>
         </div>
       </section>
