@@ -2,13 +2,11 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AuthDialog } from './AuthDialog';
 
 type ApiState = 'loading' | 'online' | 'error';
-type Category = { code: string; title: string; detail: string; note: string };
-
-const categories: Category[] = [
-  { code: 'A', title: 'Мотоцикл', detail: 'Свобода начинается с баланса', note: 'Теория и практика на закрытой площадке' },
-  { code: 'B', title: 'Легковой', detail: 'Самый востребованный маршрут', note: 'Обучение на механике или автомате' },
-  { code: 'C', title: 'Грузовой', detail: 'Новый уровень за рулём', note: 'Подготовка на грузовом автомобиле' },
-];
+const categories = [
+  { code: 'B', title: 'Легковой автомобиль', note: 'Обучение на механике или автомате.' },
+  { code: 'A', title: 'Мотоцикл', note: 'Теория и практика на закрытой площадке.' },
+  { code: 'C', title: 'Грузовой автомобиль', note: 'Подготовка к вождению грузового автомобиля.' },
+] as const;
 
 function App() {
   const [api, setApi] = useState<ApiState>('loading');
@@ -45,61 +43,105 @@ function App() {
   }
 
   return <>
+    <a className="skip-link" href="#top">К содержанию</a>
     <header className="site-header">
-      <a className="brand" href="#top" aria-label="АвтоСтарт Про — на главную">
-        <span className="brand-mark" aria-hidden="true"><span /></span>
-        <span>автостарт<span className="brand-light">.про</span></span>
-      </a>
-      <nav id="primary-nav" className={`desktop-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Основная навигация">
-        <a href="#categories" onClick={() => setMobileMenuOpen(false)}>Категории</a><a href="#path" onClick={() => setMobileMenuOpen(false)}>Как поступить</a><a href="#school" onClick={() => setMobileMenuOpen(false)}>О школе</a><button type="button" className="mobile-only-link menu-toggle" onClick={() => { authDialogRef.current?.showModal(); setMobileMenuOpen(false); }}>Кабинет</button>
-      </nav>
-      <button className="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? 'Закрыть' : 'Разделы'} <span aria-hidden="true">{mobileMenuOpen ? '×' : '＋'}</span></button>
-      <div className="header-actions">
-        <div className={`api-pill api-${api}`} aria-live="polite">
-          <span className="api-dot" /><span>{api === 'loading' ? 'Связь с API…' : api === 'online' ? 'Система онлайн' : 'API недоступен'}</span>
-          {api === 'error' && <button className="api-retry" type="button" onClick={() => void checkApi()} aria-label="Повторить проверку API">Повторить</button>}
-        </div>
-        <button className="button button-dark header-login" onClick={() => authDialogRef.current?.showModal()}>Кабинет</button>
+      <div className="nav-wrap">
+        <a className="brand" href="#top">АвтоСтарт Про</a>
+        <nav id="primary-nav" className={mobileMenuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Основная навигация">
+          <a href="#categories" onClick={() => setMobileMenuOpen(false)}>Категории</a>
+          <a href="#path" onClick={() => setMobileMenuOpen(false)}>Как поступить</a>
+          <a href="#student-demo" onClick={() => setMobileMenuOpen(false)}>О кабинете</a>
+        </nav>
+        <button className="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen(open => !open)}>{mobileMenuOpen ? 'Закрыть' : 'Разделы'}</button>
+        <button className="button button-primary header-login" type="button" onClick={() => {
+          setMobileMenuOpen(false);
+          authDialogRef.current?.showModal();
+        }}>Кабинет</button>
       </div>
     </header>
 
     <main id="top">
-      <section className="hero section-wrap">
+      <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow intro-label">Автошкола в Минске</p>
-          <h1 className="intro-title">Уверенно за <span>рулём.</span></h1>
-          <p className="hero-intro">Спокойно учимся, много практикуемся и готовимся к дороге вместе с инструктором.</p>
-          <div className="hero-actions"><button className="button button-primary" onClick={() => openApplication('B')}>Выбрать категорию <span aria-hidden="true">↗</span></button><a className="text-link" href="#categories">Узнать условия <span aria-hidden="true">↓</span></a></div>
+          <h1 id="hero-title" className="intro-title">Уверенно за рулём.</h1>
+          <p className="hero-intro">Автошкола в Минске. Теория и практика с инструктором, от первого занятия до экзамена.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#categories">Выбрать категорию</a>
+            <a className="text-link" href="#path">Как поступить</a>
+          </div>
         </div>
-        <div className="hero-art" aria-label="Иллюстрация автомобиля на дороге" role="img">
-          <div className="art-sun" />
-          <div className="road-lines"><span /><span /><span /></div>
-          <div className="car"><div className="car-window" /><div className="car-light" /><i className="wheel wheel-front" /><i className="wheel wheel-back" /></div>
-        </div>
-      </section>
-
-      <section id="categories" className="categories section-wrap">
-        <div className="section-heading"><div><h2>Выбери категорию</h2></div><p>Подберём программу, которая подходит<br className="desktop-only" /> твоим планам и ритму.</p></div>
-        <div className="category-grid">
-          {categories.map((item) => <article className={`category-card ${item.code === 'B' ? 'category-featured' : ''}`} key={item.code}>
-            <div className="category-top"><span className="category-code">{item.code}</span></div>
-            <div><h3>{item.title}</h3><p className="category-detail">{item.detail}</p></div>
-            <p className="category-note">{item.note}</p>
-            <button className="category-action" onClick={() => openApplication(item.code)} aria-label={`Условия обучения: категория ${item.code}, ${item.title}`}>Условия <span aria-hidden="true">↗</span></button>
-          </article>)}
+        <div className="hero-stage">
+          <figure className="stage-photo">
+            <img src="/training-car.webp" srcSet="/training-car-small.webp 640w, /training-car.webp 1600w"
+              sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1080px) 90vw, 1040px"
+              width={1600} height={1067} fetchPriority="high" alt="Автомобиль на учебной дороге" />
+          </figure>
         </div>
       </section>
 
-      <section id="path" className="path-section">
-        <div className="section-wrap path-inner"><div><h2>Как поступить</h2></div>
-          <div className="steps"><article><span>01</span><div><h3>Оставь заявку</h3><p>Расскажем про программу и поможем с документами.</p></div></article><article><span>02</span><div><h3>Учись в своём темпе</h3><p>Теория и занятия с инструктором по удобному расписанию.</p></div></article><article><span>03</span><div><h3>Забирай права</h3><p>Подготовим к экзамену и первым самостоятельным поездкам.</p></div></article></div>
+      <section id="categories" className="categories section-band" aria-labelledby="categories-title">
+        <div className="wrap">
+          <div className="section-heading reveal">
+            <h2 id="categories-title">Категории обучения.</h2>
+          </div>
+          <div className="category-grid reveal">
+            {categories.map((item) => <article className={item.code === 'B' ? 'category-card category-featured' : 'category-card'} key={item.code}>
+              <span className="category-code" aria-label={'Категория ' + item.code}>{item.code}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.note}</p>
+                <button className="text-link" type="button" onClick={() => openApplication(item.code)}
+                  aria-label={`Подать заявку на категорию ${item.code}: ${item.title}`}>Подать заявку</button>
+              </div>
+            </article>)}
+          </div>
         </div>
       </section>
 
-      <section id="student-demo" className="student-cta section-wrap"><div><p className="eyebrow">КАБИНЕТ КУРСАНТА</p><h2>Всё обучение<br />под рукой.</h2><p>Ближайшее занятие, расписание и прогресс — в личном кабинете.</p></div><div className="phone-preview" aria-label="Пример мобильного кабинета курсанта"><span className="phone-kicker">ПЯТНИЦА · 4 ДЕКАБРЯ</span><strong>Твоё первое<br />вождение</strong><span>17:30 – 18:30 · Категория B</span><div className="phone-route">↗ <span>Инструктор Андрей<br /><b>Hyundai Solaris</b></span></div><div className="phone-button">Открыть занятие <span>↗</span></div></div></section>
+      <section id="path" className="path-section section-band" aria-labelledby="path-title">
+        <div className="wrap path-inner">
+          <div className="section-heading reveal"><h2 id="path-title">Как поступить.</h2></div>
+          <ol className="steps reveal">
+            <li><div><h3>Оставьте заявку</h3><p>Выберите категорию и оставьте контакты для связи.</p></div></li>
+            <li><div><h3>Пройдите обучение</h3><p>Изучайте теорию и практикуйтесь с инструктором.</p></div></li>
+            <li><div><h3>Подготовьтесь к экзамену</h3><p>Закрепите навыки перед самостоятельными поездками.</p></div></li>
+          </ol>
+          <button type="button" className="button button-primary" onClick={() => openApplication()}>Оставить заявку</button>
+        </div>
+      </section>
+
+      <section id="student-demo" className="student-section section-band" aria-labelledby="student-title">
+        <div className="wrap student-layout">
+          <div className="section-heading reveal">
+            <h2 id="student-title">Кабинет курсанта.</h2>
+            <p>Профиль, расписание и прогресс обучения.</p>
+            <button type="button" className="button button-primary" onClick={() => authDialogRef.current?.showModal()}>Открыть кабинет</button>
+          </div>
+          <article className="student-preview reveal" aria-label="Демонстрация расписания">
+            <small className="demo-label">Пример расписания</small>
+            <h3>Ближайшее занятие</h3>
+            <dl>
+              <div><dt>Занятие</dt><dd>Вождение · категория B</dd></div>
+              <div><dt>Дата и время</dt><dd>4 декабря, 17:30–18:30</dd></div>
+              <div><dt>Инструктор</dt><dd>Андрей</dd></div>
+              <div><dt>Автомобиль</dt><dd>Hyundai Solaris</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
     </main>
 
-    <footer id="school" className="site-footer section-wrap"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><span /></span><span>автостарт<span className="brand-light">.про</span></span></a><span>Уверенность приходит с практикой.</span><span>© 2026 АвтоСтарт Про</span></footer>
+    <footer id="school" className="site-footer">
+      <div className="wrap footer-inner">
+        <span>© 2026 АвтоСтарт Про</span>
+        <div className={`api-pill api-${api}`} role="status">
+          <span className="api-dot" aria-hidden="true" />
+          <span>{api === 'loading' ? 'Связь с API…' : api === 'online' ? 'Система онлайн' : 'API недоступен'}</span>
+          {api === 'error' && <button className="api-retry" type="button" onClick={() => void checkApi()} aria-label="Повторить проверку API">Повторить</button>}
+        </div>
+      </div>
+    </footer>
 
     <AuthDialog dialogRef={authDialogRef} />
     <dialog ref={dialogRef} className="application-dialog" aria-labelledby="dialog-title" onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}>
