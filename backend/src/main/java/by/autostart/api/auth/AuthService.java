@@ -59,7 +59,7 @@ class AuthService {
     @Transactional
     public Session login(String email, String password) {
         checkPasswordBytes(password);
-        var account = jdbc.sql("SELECT id, password_hash, blocked FROM account WHERE email = :email")
+        var account = jdbc.sql("SELECT id, password_hash, blocked FROM account WHERE email = :email FOR UPDATE")
                 .param("email", normalize(email))
                 .query((row, index) -> new Account(row.getObject("id", UUID.class),
                         row.getString("password_hash"), row.getBoolean("blocked")))
