@@ -15,11 +15,30 @@ Spec Kit 1.4.5 установлен с интеграцией Codex. Чтобы 
 
 ## Первый запуск API
 
-Нужны Java 17, Maven и доступная PostgreSQL. Задайте `DATABASE_URL` (например, `jdbc:postgresql://localhost:5432/autostart`), `DATABASE_USER` и `DATABASE_PASSWORD` для локальной базы.
+### Docker Compose
 
 ```sh
-mvn -f backend/pom.xml package
-java -jar backend/target/autostart-api-0.1.0-SNAPSHOT.jar
+cp .env.example .env
+docker compose up --build -d
+curl -fsS http://127.0.0.1:8080/actuator/health
+curl -fsS http://127.0.0.1:8080/api/v1/status
+docker compose down
 ```
 
-Проверки — `GET /actuator/health` и `GET /api/v1/status`. Ход работ приведён в [спецификации каркаса](specs/002-runtime-foundation/spec.md).
+Compose запускает PostgreSQL 16 и ждёт её готовности перед запуском API. Данные хранятся в именованном томе. В примере пароль подходит для локальной разработки, а порт API слушает только loopback. Номер порта можно изменить в `.env`.
+
+### Запуск с собственной PostgreSQL
+
+Нужны Java 17 и доступная база. Задайте `DATABASE_URL` (например, `jdbc:postgresql://localhost:5432/autostart`), `DATABASE_USER` и `DATABASE_PASSWORD`.
+
+```sh
+cd backend
+./mvnw --batch-mode verify
+java -jar target/autostart-api-0.1.0-SNAPSHOT.jar
+```
+
+В Windows вместо `./mvnw` используйте `mvnw.cmd`. Ход работ приведён в [спецификации каркаса](specs/002-runtime-foundation/spec.md).
+
+## Дизайн
+
+Локальный исходник «Макеты_интерфейса_АвтоСтарт_Про.pdf» содержит четыре веб-макета: главную, кабинет курсанта, панель менеджера и панель администратора. Общие элементы — тёмные поверхности, синие действия и бирюзовые индикаторы. Для Expo проектируем мобильную навигацию и адаптируем сценарии посетителя и курсанта.
