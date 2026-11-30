@@ -5,3 +5,4 @@
 - Use Conventional Commits for every commit: `type(scope): imperative summary`. Types include `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` and `chore`.
 - Check the active feature's acceptance scenarios before closing a task. Record evidence and keep provisional decisions explicit.
 - Keep original academic submissions, real student records, credentials and provider secrets outside Git.
+- Keep Graphify outputs local. Leave `graphify-out/` ignored and never stage, commit, or push generated graphs, reports, indexes, or caches.
