@@ -12,3 +12,14 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .mobile-only-link,.menu-toggle{display:none}
 @media(max-width:640px){.site-header{gap:10px}.desktop-nav.is-open{display:flex;position:absolute;top:69px;left:0;right:0;margin:0;padding:18px;background:#f8ffff;box-shadow:0 14px 26px rgba(21,58,77,.12);flex-direction:column;align-items:flex-start;gap:18px}.mobile-only-link,.menu-toggle{display:flex}.menu-toggle{align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font-size:11px;font-weight:800;padding:8px 0}.header-actions{margin-left:auto;gap:8px}.header-login{display:none}}
+
+.admin-dialog { width: min(840px, calc(100% - 32px)); }
+.admin-users { display: grid; gap: 16px; margin-block-start: 24px; }
+.admin-users h3, .admin-users h4, .admin-users p { margin: 0; overflow-wrap: anywhere; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-table { overflow: auto; max-block-size: 45vh; background: white; }
+.account-table table { width: 100%; min-width: 470px; border-spacing: 0; text-align: left; }
+.account-table thead { position: sticky; inset-block-start: 0; background: var(--bg, #e0ffff); z-index: 1; }
+.account-table th, .account-table td { padding: 8px; border-bottom: 1px solid #d5e5e9; overflow-wrap: anywhere; }
+.account-table tbody th { max-inline-size: 240px; }
+.admin-edit { padding: 16px; background: white; }

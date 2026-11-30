@@ -1,7 +1,9 @@
-import { type FormEvent, type RefObject, useState } from 'react';
+import { type FormEvent, type RefObject, useCallback, useState } from 'react';
+
+import { AdminUsers, roles } from './AdminUsers';
 
 type Profile = { displayName: string; email: string; role: 'STUDENT' | 'MANAGER' | 'ADMIN' };
-const roles = { STUDENT: 'Курсант', MANAGER: 'Менеджер', ADMIN: 'Администратор' };
+
 
 async function request(path: string, method: 'GET' | 'POST', body?: object, token?: string) {
   const response = await fetch('/api/v1/auth/' + path, {
@@ -25,6 +27,11 @@ export function AuthDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogEleme
   const [session, setSession] = useState<{ token: string; profile: Profile }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const endSession = useCallback(() => {
+    setSession(undefined);
+    setError('Сессия завершена. Войдите снова.');
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,12 +78,13 @@ export function AuthDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogEleme
     }
   }
 
-  return <dialog ref={dialogRef} className="application-dialog" aria-labelledby="auth-title">
+  return <dialog ref={dialogRef} className={session?.profile.role === 'ADMIN' ? 'application-dialog admin-dialog' : 'application-dialog'} aria-labelledby="auth-title">
     <button className="dialog-close" type="button" aria-label="Закрыть" onClick={() => dialogRef.current?.close()}>×</button>
     <h2 id="auth-title">{session ? 'Профиль' : signup ? 'Регистрация' : 'Вход в кабинет'}</h2>
     {session ? <>
       <p className="dialog-copy"><strong>{session.profile.displayName}</strong><br />{session.profile.email}<br />{roles[session.profile.role]}</p>
       <button className="button button-dark" type="button" onClick={logout} disabled={busy}>Выйти</button>
+      {session.profile.role === 'ADMIN' && <AdminUsers token={session.token} onSessionEnded={endSession} />}
     </> : <>
       <form className="application-form" onSubmit={submit} style={{ marginTop: 20 }}>
         {signup && <label>Имя<input name="displayName" autoComplete="name" required maxLength={120} /></label>}
