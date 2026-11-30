@@ -8,3 +8,5 @@ target/
 .expo/
 dist/
 graphify-out/
+
+*.tsbuildinfo

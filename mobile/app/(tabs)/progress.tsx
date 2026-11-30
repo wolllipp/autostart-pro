@@ -1,0 +1,9 @@
+import { StyleSheet, View } from 'react-native';
+import { Screen } from '../../src/components/Screen';
+import { ThemedText as Text } from '../../src/components/ThemedText';
+import { Colors } from '../../src/theme';
+
+export default function ProgressScreen() {
+  return <Screen><Text style={styles.kicker}>ТВОЙ ПУТЬ</Text><Text variant="display" style={styles.title}>Прогресс</Text><View style={styles.card}><Text style={styles.label}>ПРАКТИКА · ДЕМО</Text><Text style={styles.hours}>18 <Text style={styles.total}>из 56 часов</Text></Text><View style={styles.track}><View style={styles.fill} /></View><Text style={styles.caption}>Ты уже проехала треть программы</Text></View><View style={styles.note}><Text style={styles.noteTitle}>Данные для примера</Text><Text style={styles.noteText}>В системе пока нет личного кабинета. Прогресс будет подключён к API в следующем этапе.</Text></View></Screen>;
+}
+const styles = StyleSheet.create({ kicker: { fontSize: 9, fontWeight: '800', letterSpacing: 1.1, color: Colors.accentDeep, marginTop: 17 }, title: { fontSize: 28, fontWeight: '800', color: Colors.ink, marginTop: 8 }, card: { backgroundColor: Colors.white, padding: 19, marginTop: 25 }, label: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: Colors.accentDeep }, hours: { fontSize: 42, fontWeight: '800', color: Colors.ink, marginTop: 18 }, total: { fontSize: 14, fontWeight: '600', color: Colors.muted }, track: { height: 8, backgroundColor: Colors.bg, marginTop: 18, overflow: 'hidden' }, fill: { width: '32%', height: '100%', backgroundColor: Colors.accent }, caption: { fontSize: 10, color: Colors.muted, marginTop: 11 }, note: { backgroundColor: Colors.pale, padding: 16, marginTop: 12 }, noteTitle: { fontSize: 11, fontWeight: '800', color: Colors.ink }, noteText: { fontSize: 10, lineHeight: 16, color: Colors.muted, marginTop: 5 } });

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "АвтоСтарт Про",
+    "slug": "autostart-pro",
+    "scheme": "autostart",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true }
+  }
+}
