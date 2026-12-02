@@ -2,9 +2,10 @@
 
 Система автошколы для обработки заявок, ведения расписания и самостоятельной записи курсантов на вождение.
 
-Java и Spring Boot · React · React Native и Expo · PostgreSQL.
+Java и Spring Boot · React и TypeScript · PostgreSQL. Целевая среда — браузер на компьютере.
 
 - [План реализации](docs/roadmap.md)
+- [Локальная демонстрация и сверка материалов](docs/defense.md)
 - [Конституция проекта](.specify/memory/constitution.md)
 - [Базовая спецификация](specs/001-autoschool-baseline/spec.md)
 - [План этапа](specs/001-autoschool-baseline/plan.md)
@@ -13,23 +14,40 @@ Java и Spring Boot · React · React Native и Expo · PostgreSQL.
 
 Spec Kit 1.4.5 установлен с интеграцией Codex. Чтобы выбрать базовую спецификацию в новом checkout, создайте локальный `.specify/feature.json` со значением `{"feature_directory":"specs/001-autoschool-baseline"}`. Дальше используйте навыки `$speckit-…` по активной спецификации. Сообщения коммитов следуют Conventional Commits.
 
-## Первый запуск API
+## Быстрый запуск
 
-### Docker Compose
+Нужны Docker с Compose и Node.js 20 или новее. Из корня репозитория:
 
 ```sh
 cp .env.example .env
-docker compose up --build -d
-curl -fsS http://127.0.0.1:8080/actuator/health
-curl -fsS http://127.0.0.1:8080/api/v1/status
-docker compose down
 ```
 
-Compose запускает PostgreSQL 16 и ждёт её готовности перед запуском API. Данные хранятся в именованном томе. В примере пароль подходит для локальной разработки, а порт API слушает только loopback. Номер порта можно изменить в `.env`.
+В локальном `.env` задайте `BOOTSTRAP_ADMIN_EMAIL` и `BOOTSTRAP_ADMIN_PASSWORD`, затем запустите API и PostgreSQL.
+
+```sh
+docker compose up --build -d
+curl -fsS http://127.0.0.1:8080/actuator/health
+```
+
+Во втором терминале из корня репозитория:
+
+```sh
+npm --prefix web ci
+npm --prefix web run dev
+```
+
+- [Лендинг](http://127.0.0.1:5173/)
+- [Личный кабинет](http://127.0.0.1:5173/cabinet)
+- [Swagger UI](http://127.0.0.1:8080/swagger-ui.html)
+- [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs)
+
+В Swagger выполните `POST /api/v1/auth/login`, скопируйте `accessToken` и введите его в **Authorize**. Доступ к операциям определяется ролью. При запуске Java напрямую Swagger включается через `API_DOCS_ENABLED=true`. В Compose его можно отключить через `API_DOCS_ENABLED=false`.
+
+PostgreSQL 16 хранит данные в именованном томе. Для остановки контейнеров используйте `docker compose down`. Синтетический набор для показа описан в [сценарии демонстрации](docs/defense.md).
 
 ## Клиенты
 
-### Публичный сайт React
+### Лендинг и личный кабинет React
 
 ```sh
 cd web
@@ -39,20 +57,9 @@ npm run dev
 
 Vite проксирует `/api` и `/actuator` на `http://127.0.0.1:8080`. Для другого адреса создайте `web/.env.local` с `VITE_API_TARGET=http://host:port`. `npm run build` создаёт production bundle в `web/dist/`.
 
-Сайт показывает состояние `GET /api/v1/status` с кнопкой повтора при ошибке. Анкета — интерактивная локальная демонстрация: до появления доменного API она не отправляет и не сохраняет введённые данные.
+Лендинг доступен по `/`, личный кабинет по `/cabinet`. При развёртывании статических файлов веб-сервер должен отдавать `index.html` для `/cabinet` и проксировать `/api` в Spring Boot. Анкета лендинга сохраняет заявку через API. В кабинете функции доступны по роли.
 
-### Кабинет курсанта Expo
-
-```sh
-cd mobile
-npm ci
-cp .env.example .env
-npm start
-```
-
-В `mobile/.env` задайте `EXPO_PUBLIC_API_URL` адресом, достижимым с телефона/эмулятора. При физической проверке на телефоне укажите IP компьютера в локальной сети и запустите Compose с `API_BIND_ADDRESS=0.0.0.0` в доверенной сети; после проверки верните loopback. Адрес `127.0.0.1` с телефона указывает на сам телефон. Для Android Emulator обычно используйте `10.0.2.2` вместо `127.0.0.1`.
-
-Главная, прогресс и расписание в Expo используют явно помеченные демонстрационные данные. Кнопка выбора открывает карточку проверки и локальное подтверждение, но не бронирует занятие.
+Ранний прототип Expo хранится в `mobile/` для истории.
 
 ### Запуск с собственной PostgreSQL
 

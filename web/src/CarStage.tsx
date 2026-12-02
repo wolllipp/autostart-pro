@@ -1,40 +1,49 @@
-/// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react';
 
+const modelUrl = '/local-car/ford-gt.fbx';
+
 export function CarStage() {
-  const track = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     const target = surface.current;
-    const timeline = track.current;
-    if (!target || !timeline || import.meta.env.VITE_LOCAL_CAR !== '1') return;
-    let disposed = false;
+    if (!target) return;
+
+    const controller = new AbortController();
     let release: (() => void) | undefined;
+
+    async function load(host: HTMLDivElement) {
+      try {
+        const response = await fetch(modelUrl, { method: 'HEAD', signal: controller.signal });
+        if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
+          throw new Error('Model unavailable');
+        }
+        const { mountCarScene } = await import('./carScene');
+        if (controller.signal.aborted) return;
+        const stop = await mountCarScene(host, modelUrl);
+        if (controller.signal.aborted) stop();
+        else release = stop;
+      } catch {
+        if (!controller.signal.aborted) setUnavailable(true);
+      }
+    }
+
     const visibility = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       visibility.disconnect();
-      void import('./carScene').then(async ({ mountCarScene }) => {
-        if (disposed) return;
-        const stop = await mountCarScene(target, timeline, () => !disposed && setReady(true));
-        if (disposed) stop();
-        else release = stop;
-      }).catch(() => undefined);
-    }, { rootMargin: '250px' });
+      void load(target);
+    }, { rootMargin: '120px' });
     visibility.observe(target);
     return () => {
-      disposed = true;
+      controller.abort();
       visibility.disconnect();
       release?.();
     };
   }, []);
 
-  return <div ref={track} className={ready ? 'car-track car-track-ready' : 'car-track'}>
-    <figure className="car-stage" aria-label="Ford GT. При прокрутке загораются фары, автомобиль поворачивает и уезжает.">
-      <img className="car-fallback" src="/training-car.webp" srcSet="/training-car-small.webp 640w, /training-car.webp 1600w"
-        sizes="(max-width: 640px) 90vw, 1040px" alt="" />
-      <div ref={surface} className="car-surface" aria-hidden="true" />
-    </figure>
-  </div>;
+  if (unavailable) return null;
+  return <figure className="car-stage" aria-label="Трёхмерная модель Ford GT">
+    <div ref={surface} className="car-surface" aria-hidden="true" />
+  </figure>;
 }

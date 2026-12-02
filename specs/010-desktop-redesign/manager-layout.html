@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АвтоСтарт Про · Макет кабинета менеджера</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #191714; color: #f5efe5; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 90rem; padding: 1.5rem; }
+  header, nav, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  header { gap: 1rem; margin-block-end: 1.5rem; border-block-end: 1px solid #474139; padding-block-end: 1rem; }
+  header strong { color: #f4dfb9; }
+  h1 { margin: 0 0 1rem; font-size: clamp(1.7rem, 3vw, 2.4rem); }
+  h2, p { margin: 0; }
+  p { color: #c6bbb0; }
+  .workspace { display: grid; grid-template-columns: minmax(13rem, 1fr) minmax(0, 1.8fr); gap: 1.25rem; }
+  .list, .detail { display: grid; align-content: start; gap: .7rem; }
+  .row, .detail, input, button { border: 1px solid #50483e; border-radius: .6rem; padding: .65rem .85rem; background: #221e1a; color: inherit; }
+  button, input { font: inherit; min-height: 2.5rem; }
+  button { cursor: pointer; }
+  .row { text-align: start; display: grid; gap: .15rem; }
+  .row span { color: #c6bbb0; font-size: .85rem; }
+  [aria-pressed="true"], .primary { background: #f4dfb9; color: #262016; }
+  .row[aria-pressed="true"] span { color: inherit; }
+  .detail { padding: 1rem; }
+  .back { display: none; }
+  @media (max-width: 48rem) {
+    body { padding: 1rem; }
+    .workspace { display: block; }
+    .workspace[data-detail="true"] .list,
+    .workspace[data-detail="false"] .detail { display: none; }
+    .back { display: inline-flex; justify-self: start; }
+  }
+  :focus-visible { outline: 2px solid #f4dfb9; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+</style>
+<body>
+  <header>
+    <strong>АвтоСтарт Про</strong>
+    <nav aria-label="Экраны макета">
+      <button type="button" aria-pressed="true" data-page="students">Курсанты</button>
+      <button type="button" aria-pressed="false" data-page="applications">Заявки</button>
+    </nav>
+  </header>
+  <main>
+    <section id="students" aria-labelledby="student-title">
+      <h1 id="student-title">Учебный журнал</h1>
+      <div class="workspace" data-detail="false">
+        <aside class="list" aria-label="Список курсантов">
+          <label for="student-search">Email или номер карточки</label>
+          <input id="student-search" type="search">
+          <button type="button" class="row" data-name="Мария Соколова" data-meta="№ 1042 · категория B" aria-pressed="true"><strong>Мария Соколова</strong><span>№ 1042 · категория B</span></button>
+          <button type="button" class="row" data-name="Даниил Климов" data-meta="№ 1043 · категория A" aria-pressed="false"><strong>Даниил Климов</strong><span>№ 1043 · категория A</span></button>
+        </aside>
+        <article class="detail">
+          <button type="button" class="back">К списку курсантов</button>
+          <h2>Мария Соколова</h2>
+          <p>№ 1042 · категория B</p>
+          <div class="actions">
+            <button type="button" aria-pressed="true" data-pane="progress">Прогресс</button>
+            <button type="button" aria-pressed="false" data-pane="payments">Оплаты</button>
+          </div>
+          <div id="progress"><p>Зачтено 90 мин · Запланировано 45 мин</p></div>
+          <div id="payments" hidden><p>Стоимость 1 200 BYN · Оплачено 500 BYN · Остаток 700 BYN</p></div>
+        </article>
+      </div>
+    </section>
+    <section id="applications" aria-labelledby="application-title" hidden>
+      <h1 id="application-title">Заявки на обучение</h1>
+      <div class="workspace" data-detail="false">
+        <aside class="list" aria-label="Очередь заявок">
+          <button type="button" class="row" data-name="Анна Новик" data-meta="Категория B · Новая" aria-pressed="true"><strong>Анна Новик</strong><span>Категория B · Новая</span></button>
+          <button type="button" class="row" data-name="Илья Миронов" data-meta="Категория A · Одобрена" aria-pressed="false"><strong>Илья Миронов</strong><span>Категория A · Одобрена</span></button>
+        </aside>
+        <article class="detail">
+          <button type="button" class="back">К списку заявок</button>
+          <h2>Анна Новик</h2>
+          <p>Категория B · Новая</p>
+          <p>Демонстрационные данные</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('[data-page], [data-pane]').forEach(button => {
+      button.addEventListener('click', () => {
+        const attribute = button.hasAttribute('data-page') ? 'data-page' : 'data-pane';
+        document.querySelectorAll('[' + attribute + ']').forEach(option => {
+          option.setAttribute('aria-pressed', String(option === button));
+          document.getElementById(option.getAttribute(attribute)).hidden = option !== button;
+        });
+      });
+    });
+    document.querySelectorAll('.workspace').forEach(workspace => {
+      const detail = workspace.querySelector('.detail');
+      const back = workspace.querySelector('.back');
+      let active = workspace.querySelector('.row[aria-pressed="true"]');
+      workspace.querySelectorAll('.row').forEach(button => {
+        button.addEventListener('click', () => {
+          active.setAttribute('aria-pressed', 'false');
+          active = button;
+          active.setAttribute('aria-pressed', 'true');
+          detail.querySelector('h2').textContent = button.dataset.name;
+          detail.querySelector('p').textContent = button.dataset.meta;
+          workspace.dataset.detail = 'true';
+          if (matchMedia('(max-width: 48rem)').matches) back.focus();
+        });
+      });
+      back.addEventListener('click', () => {
+        workspace.dataset.detail = 'false';
+        active.focus();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -10,3 +10,10 @@ management:
     web:
       exposure:
         include: health
+springdoc:
+  paths-to-match: /api/v1/**
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    disable-swagger-default-url: true

@@ -1,0 +1,46 @@
+.auth-card.signin-card {
+  padding: clamp(24px, 4vw, 36px);
+  gap: 12px;
+}
+.auth-card.signin-card h1 {
+  font-size: clamp(28px, 4vw, 44px);
+}
+.auth-card.signin-card form { margin-block-start: 4px; }
+.auth-form .auth-password { display: grid; gap: 5px; }
+.auth-password-control { display: flex; gap: 6px; }
+.auth-password-control .button { flex: none; }
+.auth-field-help { font-size: 13px; color: var(--muted); }
+.auth-screen .auth-feedback, .public-landing .auth-feedback { color: var(--danger); font-size: 14px; }
+.auth-screen .auth-feedback { margin-block: 0; }
+
+.public-landing .public-request-dialog {
+  inline-size: min(460px, calc(100% - 32px));
+}
+.public-landing .public-request-dialog .public-request-form { gap: 10px; }
+.public-landing .public-request-dialog .public-request-copy { margin-block-end: 14px; }
+.public-landing .public-request-dialog :is(input, select) {
+  border-color: var(--control-line);
+  border-radius: var(--control-radius);
+  background-color: var(--surface);
+}
+.public-landing .public-request-dialog [aria-invalid="true"] { border-color: var(--danger); }
+.public-landing .public-request-dialog .public-request-category { display: block; }
+.public-landing .public-request-dialog .button-primary { font-size: 14px; }
+.public-landing .public-request-dialog .success-state { gap: 14px; }
+
+.overview-next.overview-student-status {
+  min-block-size: 0;
+  gap: 12px;
+}
+.overview-next.overview-student-status h2 {
+  font-size: clamp(20px, 2.5vw, 28px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.overview-student-status p { max-inline-size: 53ch; }
+.overview-results li time { margin-inline-start: 5px; color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card.signin-card { animation-duration: 200ms; }
+  .auth-card.signin-card h1 { animation: none; }
+}

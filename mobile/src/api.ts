@@ -22,10 +22,14 @@ export type Profile = {
 };
 
 export async function authRequest(path: string, method: 'GET' | 'POST', body?: object, token?: string) {
+  return accountRequest('auth/' + path, method, body, token);
+}
+
+export async function accountRequest(path: string, method: 'GET' | 'POST', body?: object, token?: string) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    return await fetch(`${apiBaseUrl}/api/v1/auth/${path}`, {
+    return await fetch(`${apiBaseUrl}/api/v1/${path}`, {
       method,
       signal: controller.signal,
       body: body && JSON.stringify(body),

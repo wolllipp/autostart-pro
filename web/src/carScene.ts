@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-const clamp = (value: number) => THREE.MathUtils.clamp(value, 0, 1);
-const phase = (progress: number, from: number, to: number) => clamp((progress - from) / (to - from));
-const smooth = (value: number) => value * value * (3 - 2 * value);
+const restingAngle = 2.4;
+const turnDuration = 24_000;
 
-export async function mountCarScene(host: HTMLElement, track: HTMLElement, onReady: () => void) {
+export async function mountCarScene(host: HTMLElement, modelUrl: string) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   const manager = new THREE.LoadingManager();
   manager.setURLModifier(url => {
@@ -16,7 +15,8 @@ export async function mountCarScene(host: HTMLElement, track: HTMLElement, onRea
   });
   let car: THREE.Group;
   try {
-    car = await new FBXLoader(manager).loadAsync('/local-car/ford-gt.fbx');
+    const textures = new Promise<void>(resolve => { manager.onLoad = resolve; });
+    [car] = await Promise.all([new FBXLoader(manager).loadAsync(modelUrl), textures]);
   } catch (error) {
     renderer.dispose();
     renderer.forceContextLoss();
@@ -24,14 +24,14 @@ export async function mountCarScene(host: HTMLElement, track: HTMLElement, onRea
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1;
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
   const rig = new THREE.Group();
   scene.add(rig);
+  rig.position.set(.2, -.28, 0);
   const bounds = new THREE.Box3();
-  const lamps = new Set<THREE.MeshPhongMaterial>();
   car.updateMatrixWorld(true);
   car.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
@@ -49,43 +49,47 @@ export async function mountCarScene(host: HTMLElement, track: HTMLElement, onRea
       material.transparent = false;
       if (/front light/i.test(material.name)) {
         material.emissive.set(0xd9f4ff);
-        material.emissiveIntensity = 0;
-        lamps.add(material);
+        material.emissiveIntensity = 4;
       }
     }
   });
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
-  const scale = 4.4 / Math.max(size.x, size.z);
+  const scale = 8.6 / Math.max(size.x, size.z);
   car.scale.multiplyScalar(scale);
   car.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z).multiplyScalar(scale));
   rig.add(car);
 
-  scene.add(new THREE.HemisphereLight(0xd5edff, 0x38435b, 2.4));
-  const key = new THREE.DirectionalLight(0xe4f2ff, 3.2);
-  key.position.set(-4, 6, 4);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x639dff, 2.3);
-  rim.position.set(5, 2, -4);
+  scene.add(new THREE.HemisphereLight(0xb6c4ee, 0x7771e5, .42));
+  const fill = new THREE.DirectionalLight(0xc5cfff, .34);
+  fill.position.set(-4, 5, 4);
+  scene.add(fill);
+  const underlight = new THREE.DirectionalLight(0x7061ff, 2.6);
+  underlight.position.set(-1, -3, 5);
+  scene.add(underlight);
+  const rim = new THREE.DirectionalLight(0x758aff, .95);
+  rim.position.set(4, -1, -4);
   scene.add(rim);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
   let visible = true;
-  function draw() {
+  let arrived = false;
+  let lastFrame: number | undefined;
+  let rotation = 0;
+
+  function draw(now: number) {
     frame = 0;
-    const stage = host.parentElement!;
-    const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
-    const runway = Math.max(1, track.offsetHeight - stage.offsetHeight);
-    const progress = reducedMotion.matches ? .28 : clamp((stickyTop - track.getBoundingClientRect().top) / runway);
-    const light = smooth(phase(progress, .04, .26));
-    const turn = smooth(phase(progress, .29, .70));
-    const drive = phase(progress, .71, 1) ** 2;
-    rig.rotation.y = 2.88 + turn * 2.3;
-    rig.position.set(drive * 10, 0, -drive * 4);
-    for (const material of lamps) material.emissiveIntensity = light * 3.6;
-    host.style.setProperty('--beam', String(light * (1 - turn) * (1 - drive)));
+    if (reducedMotion.matches) {
+      rotation = 0;
+      lastFrame = undefined;
+    } else if (arrived) {
+      rotation = (rotation + (now - (lastFrame ?? now)) * Math.PI * 2 / turnDuration) % (Math.PI * 2);
+      lastFrame = now;
+    }
+    rig.rotation.y = restingAngle + rotation;
     renderer.render(scene, camera);
+    if (arrived && !reducedMotion.matches) schedule();
   }
 
   function schedule() {
@@ -95,10 +99,20 @@ export async function mountCarScene(host: HTMLElement, track: HTMLElement, onRea
   function resize() {
     if (!host.clientWidth || !host.clientHeight) return;
     camera.aspect = host.clientWidth / host.clientHeight;
-    camera.position.set(0, 2.4, camera.aspect < 1 ? 10.1 : 7.7);
-    camera.lookAt(0, .66, 0);
+    camera.position.set(0, 2.2, Math.max(8.3, 10.4 / camera.aspect));
+    camera.lookAt(0, .12, 0);
     camera.updateProjectionMatrix();
     renderer.setSize(host.clientWidth, host.clientHeight, false);
+    schedule();
+  }
+
+  function finishArrival() {
+    arrived = true;
+    schedule();
+  }
+
+  function updateMotion() {
+    if (!reducedMotion.matches) arrived = true;
     schedule();
   }
 
@@ -106,19 +120,22 @@ export async function mountCarScene(host: HTMLElement, track: HTMLElement, onRea
   sizeObserver.observe(host);
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    schedule();
+    if (!visible) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastFrame = undefined;
+    } else schedule();
   });
   visibility.observe(host);
-  window.addEventListener('scroll', schedule, { passive: true });
-  reducedMotion.addEventListener('change', schedule);
+  renderer.domElement.addEventListener('animationend', finishArrival, { once: true });
+  reducedMotion.addEventListener('change', updateMotion);
   resize();
-  onReady();
   return () => {
     cancelAnimationFrame(frame);
     sizeObserver.disconnect();
     visibility.disconnect();
-    window.removeEventListener('scroll', schedule);
-    reducedMotion.removeEventListener('change', schedule);
+    renderer.domElement.removeEventListener('animationend', finishArrival);
+    reducedMotion.removeEventListener('change', updateMotion);
     const disposed = new Set<THREE.Material | THREE.Texture | THREE.BufferGeometry>();
     car.traverse(object => {
       if (!(object instanceof THREE.Mesh)) return;
