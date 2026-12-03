@@ -1,0 +1,14 @@
+**
+!web/
+!web/**
+!backend/
+!backend/**
+!scripts/
+!scripts/start-single-container.sh
+web/node_modules/
+web/dist/
+web/public/local-car/
+web/*.tsbuildinfo
+backend/target/
+**/.env
+**/.env.*
